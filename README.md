@@ -331,7 +331,8 @@ After each AI move, the statistics panel updates with:
 
 ## 👨‍💻 Author
 
-**Sem 6 AI Project** — Department of Computer Science
+**Name:** — Krish Patel
+**Date:** — 5-Aug-26
 
 Built as part of the **Artificial Intelligence** coursework to demonstrate adversarial search in game playing.
 
