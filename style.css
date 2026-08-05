@@ -417,7 +417,8 @@ body {
 .captured-row {
   width: 100%;
   max-width: 560px;
-  min-height: 28px;
+  min-height: 0px;
+  /* Formal Height is 28px*/
   display: flex;
   flex-wrap: wrap;
   align-items: center;
