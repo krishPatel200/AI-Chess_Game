@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chess — Minimax + Alpha-Beta Pruning</title>
+  <meta name="description" content="Play chess against a powerful AI powered by the Minimax algorithm with Alpha-Beta Pruning. Choose your difficulty and challenge the machine." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">♟</span>
+        <span class="logo-text">AI Chess</span>
+        <span class="logo-badge">Minimax + α-β</span>
+      </div>
+      <div class="header-controls">
+        <button class="btn btn-ghost" id="btnNewGame">New Game</button>
+        <button class="btn btn-ghost" id="btnFlipBoard">⟳ Flip</button>
+        <button class="btn btn-primary" id="btnUndo">↩ Undo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main layout -->
+  <main class="main-layout">
+
+    <!-- Left Panel: Settings & Info -->
+    <aside class="side-panel left-panel">
+
+      <div class="card difficulty-card">
+        <h3 class="card-title">⚙ Difficulty</h3>
+        <div class="difficulty-grid" id="difficultyGrid">
+          <button class="diff-btn" data-depth="1" title="Searches 1 move deep">Novice<span>depth 1</span></button>
+          <button class="diff-btn" data-depth="2" title="Searches 2 moves deep">Easy<span>depth 2</span></button>
+          <button class="diff-btn active" data-depth="3" title="Searches 3 moves deep">Medium<span>depth 3</span></button>
+          <button class="diff-btn" data-depth="4" title="Searches 4 moves deep">Hard<span>depth 4</span></button>
+          <button class="diff-btn" data-depth="5" title="Searches 5 moves deep">Expert<span>depth 5</span></button>
+          <button class="diff-btn" data-depth="6" title="Searches 6 moves deep">Master<span>depth 6</span></button>
+        </div>
+      </div>
+
+      <div class="card mode-card">
+        <h3 class="card-title">🎮 Game Mode</h3>
+        <div class="mode-btns">
+          <button class="mode-btn active" id="modeHvA">👤 vs AI</button>
+          <button class="mode-btn" id="modeAvA">🤖 AI vs AI</button>
+        </div>
+        <div class="color-choice" id="colorChoice">
+          <button class="color-btn active" id="playWhite" data-color="white">♔ White</button>
+          <button class="color-btn" id="playBlack" data-color="black">♚ Black</button>
+        </div>
+      </div>
+
+      <div class="card stats-card">
+        <h3 class="card-title">📊 AI Stats</h3>
+        <div class="stat-row">
+          <span class="stat-label">Nodes Searched</span>
+          <span class="stat-value" id="statNodes">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Pruned Branches</span>
+          <span class="stat-value" id="statPruned">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Time (ms)</span>
+          <span class="stat-value" id="statTime">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best Eval</span>
+          <span class="stat-value" id="statEval">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Depth</span>
+          <span class="stat-value" id="statDepth">3</span>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Center: Board -->
+    <section class="board-section">
+
+      <!-- Status bar -->
+      <div class="status-bar" id="statusBar">
+        <div class="status-turn" id="statusTurn">
+          <span class="turn-dot white-dot"></span>
+          <span id="turnText">White to move</span>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <!-- Thinking overlay -->
+      <div class="thinking-overlay" id="thinkingOverlay">
+        <div class="thinking-inner">
+          <div class="thinking-spinner"></div>
+          <span class="thinking-text">AI thinking...</span>
+        </div>
+      </div>
+
+      <!-- Captured pieces -->
+      <div class="captured-row" id="capturedByBlack"></div>
+
+      <!-- Chess board wrapper -->
+      <div class="board-wrapper">
+        <div class="file-labels top" id="fileLabelsTop"></div>
+        <div class="rank-labels left" id="rankLabelsLeft"></div>
+        <div class="chess-board" id="chessBoard"></div>
+        <div class="rank-labels right" id="rankLabelsRight"></div>
+        <div class="file-labels bottom" id="fileLabelsBottom"></div>
+      </div>
+
+      <div class="captured-row" id="capturedByWhite"></div>
+
+      <!-- Promotion modal -->
+      <div class="modal-overlay" id="promotionModal">
+        <div class="modal-card">
+          <h3>Promote Pawn</h3>
+          <p>Choose a piece:</p>
+          <div class="promo-choices" id="promoChoices"></div>
+        </div>
+      </div>
+
+      <!-- Game over modal -->
+      <div class="modal-overlay" id="gameOverModal">
+        <div class="modal-card game-over-card">
+          <div class="game-over-icon" id="gameOverIcon">♔</div>
+          <h2 id="gameOverTitle">Game Over</h2>
+          <p id="gameOverMsg">—</p>
+          <button class="btn btn-primary" id="btnPlayAgain">Play Again</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Panel: Move History -->
+    <aside class="side-panel right-panel">
+
+      <div class="card move-history-card">
+        <h3 class="card-title">📜 Move History</h3>
+        <div class="move-list" id="moveList">
+          <div class="move-empty">No moves yet</div>
+        </div>
+      </div>
+
+      <div class="card evaluation-card">
+        <h3 class="card-title">📈 Evaluation</h3>
+        <div class="eval-bar-container">
+          <div class="eval-bar-track">
+            <div class="eval-bar-fill" id="evalBarFill"></div>
+          </div>
+          <div class="eval-labels">
+            <span>Black ♚</span>
+            <span>0</span>
+            <span>White ♔</span>
+          </div>
+        </div>
+        <div class="eval-number" id="evalNumber">0.00</div>
+      </div>
+
+      <div class="card algorithm-card">
+        <h3 class="card-title">🧠 Algorithm</h3>
+        <div class="algo-tree" id="algoTree">
+          <div class="algo-desc">
+            <div class="algo-item">
+              <span class="algo-icon">🌲</span>
+              <span><strong>Minimax</strong> explores all moves to find the optimal decision.</span>
+            </div>
+            <div class="algo-item">
+              <span class="algo-icon">✂</span>
+              <span><strong>Alpha-Beta Pruning</strong> cuts off branches that can't affect the result.</span>
+            </div>
+            <div class="algo-item">
+              <span class="algo-icon">⚡</span>
+              <span><strong>Move Ordering</strong> improves pruning efficiency (captures first).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <script src="chess.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
